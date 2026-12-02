@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#101c33">
+    <meta name="description" content="Torre Perfeita: encaixe blocos, complete missões diárias e jogue em equipe.">
+    <title>Torre Perfeita</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+</head>
+<body>
+    <div class="app-shell">
+        <header class="topbar">
+            <a class="brand" href="#inicio" aria-label="Torre Perfeita, início">
+                <span class="brand-mark" aria-hidden="true">
+                    <i></i><i></i><i></i>
+                </span>
+                <span>
+                    <strong>Torre Perfeita</strong>
+                    <small>DESAFIO DE PRECISÃO</small>
+                </span>
+            </a>
+            <div class="topbar-note"><span class="live-dot"></span> Progresso salvo neste navegador</div>
+        </header>
+
+        <main id="inicio" class="main-grid">
+            <section class="game-column" aria-label="Área do jogo">
+                <div class="welcome-row">
+                    <div>
+                        <p class="eyebrow">CONSTRUA COM PRECISÃO</p>
+                        <h1>Um bloco de cada vez.</h1>
+                    </div>
+                    <div class="welcome-badges">
+                        <div id="turnBadge" class="turn-badge" hidden></div>
+                        <div class="phase-chip">
+                            <span class="phase-orb"></span>
+                            <span>FASE <b id="phase">1</b></span>
+                        </div>
+                    </div>
+                </div>
+
+                <section class="score-cards" aria-label="Pontuação">
+                    <div class="score-card current-score">
+                        <span>ANDARES</span>
+                        <strong id="score">0</strong>
+                    </div>
+                    <div class="score-card">
+                        <span>SEU RECORDE</span>
+                        <strong id="best">0</strong>
+                    </div>
+                    <div class="score-card">
+                        <span>NÍVEL</span>
+                        <strong id="level">1</strong>
+                    </div>
+                </section>
+
+                <div class="game-frame">
+                    <canvas
+                        id="game"
+                        width="480"
+                        height="620"
+                        aria-label="Jogo Torre Perfeita. Toque, clique ou pressione espaço para soltar o bloco."
+                    ></canvas>
+
+                    <div id="overlay" class="game-overlay">
+                        <div class="overlay-card">
+                            <div class="overlay-icon" aria-hidden="true">▥</div>
+                            <p class="eyebrow">TORRE PERFEITA</p>
+                            <h2 id="overlayTitle">Pronto para jogar?</h2>
+                            <p id="overlayText">Entre com um apelido e escolha seu modo de jogo.</p>
+                            <button
+                                id="overlayButton"
+                                class="button button-primary"
+                                type="button"
+                                hidden
+                            >Começar</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="game-footer">
+                    <span><kbd>ESPAÇO</kbd> para soltar o bloco</span>
+                    <span id="gameMessage" aria-live="polite">
+                        Acerte o tempo e mantenha sua torre de pé.
+                    </span>
+                </div>
+            </section>
+
+            <aside class="side-column" aria-label="Perfil e desafios">
+                <section class="panel profile-panel">
+                    <div class="panel-heading">
+                        <div>
+                            <p class="eyebrow">PERFIL LOCAL</p>
+                            <h2 id="profileTitle">Boas-vindas</h2>
+                        </div>
+                        <span class="avatar" aria-hidden="true">✦</span>
+                    </div>
+
+                    <div id="loginForm" class="login-form">
+                        <label for="nickname">Seu apelido</label>
+                        <div class="input-row">
+                            <input
+                                id="nickname"
+                                type="text"
+                                maxlength="16"
+                                autocomplete="nickname"
+                                placeholder="Ex.: Construtor"
+                            >
+                            <button id="loginButton" class="button button-primary" type="button">
+                                Entrar
+                            </button>
+                        </div>
+                        <p id="accountMessage" class="helper-text" aria-live="polite">
+                            De 3 a 16 caracteres. Seu apelido fica salvo neste navegador.
+                        </p>
+                    </div>
+
+                    <div id="modeControls" class="mode-controls" hidden>
+                        <p class="signed-in-line">Jogando como <strong id="signedInName"></strong></p>
+                        <div class="mode-buttons">
+                            <button id="soloButton" class="button button-secondary" type="button">
+                                Solo
+                            </button>
+                            <button id="teamButton" class="button button-secondary" type="button">
+                                Equipe
+                            </button>
+                        </div>
+
+                        <div id="teamSetup" class="team-setup" hidden>
+                            <label for="teamNames">Apelidos da equipe</label>
+                            <textarea
+                                id="teamNames"
+                                rows="3"
+                                maxlength="200"
+                                placeholder="Um apelido por linha"
+                            ></textarea>
+                            <p class="helper-text">Seu apelido entra automaticamente. Até 8 jogadores.</p>
+                            <button
+                                id="startTeamButton"
+                                class="button button-primary button-wide"
+                                type="button"
+                            >Começar equipe</button>
+                            <p id="teamError" class="error-text" aria-live="polite"></p>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="panel progress-panel">
+                    <div class="panel-heading compact-heading">
+                        <div>
+                            <p class="eyebrow">SEU PROGRESSO</p>
+                            <h2>Jogue e avance</h2>
+                        </div>
+                        <span class="streak-badge"><span id="streak">0</span> 🔥</span>
+                    </div>
+                    <div class="xp-label">
+                        <span>Experiência</span>
+                        <b><span id="xp">0</span> XP</b>
+                    </div>
+                    <div class="xp-track"><span id="xpBar"></span></div>
+                    <div class="reward-line">
+                        <span>🪙 Moedas conquistadas</span>
+                        <strong id="coins">0</strong>
+                    </div>
+                </section>
+
+                <section class="panel missions-panel">
+                    <div class="panel-heading compact-heading">
+                        <div>
+                            <p class="eyebrow">RENOVA TODO DIA</p>
+                            <h2>Missões diárias</h2>
+                        </div>
+                        <span class="calendar-mark" aria-hidden="true">↻</span>
+                    </div>
+                    <p class="panel-subtitle">Complete objetivos para ganhar moedas.</p>
+                    <div id="missionsList" class="missions-list"></div>
+                </section>
+
+                <section id="rankingPanel" class="panel ranking-panel" hidden>
+                    <div class="panel-heading compact-heading">
+                        <div>
+                            <p class="eyebrow">PLACAR DA PARTIDA</p>
+                            <h2 id="rankingTitle">Classificação</h2>
+                        </div>
+                        <span class="trophy" aria-hidden="true">🏆</span>
+                    </div>
+                    <p class="panel-subtitle">
+                        Recordes ordenados da maior pontuação para a menor.
+                    </p>
+                    <ol id="scoreSequence" class="score-sequence"></ol>
+                </section>
+
+                <p class="privacy-note">
+                    Perfil e progresso ficam salvos apenas neste dispositivo.
+                </p>
+            </aside>
+        </main>
+
+        <footer class="site-footer">
+            TORRE PERFEITA <span>•</span> JOGO DE PRECISÃO
+        </footer>
+    </div>
+</body>
+</html>
